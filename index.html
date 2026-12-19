@@ -3,293 +3,468 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cluck Air · Solana Agent Airfield (Prototype)</title>
+  <title>Cluck Air · Solana Agent Airfield</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --navy: #18314f;
-      --navy-2: #24476e;
-      --cream: #fff8ea;
-      --cream-2: #f4e8cd;
-      --gold: #f5b82e;
-      --coral: #ff6259;
-      --teal: #2ec4b6;
-      --sky: #7ed6f6;
-      --shadow: 0 8px 0 rgba(24, 49, 79, 0.22);
+      --ink: #172e4a;
+      --blue: #245793;
+      --gold: #ffce44;
+      --paper: #fffaf0;
+      --cream: #fff8df;
+      --line: #c3d4d7;
+      --green: #00a77b;
+      --red: #cf3c3b;
+      --round: 'Lilita One', 'Fredoka', Impact, sans-serif;
+      --font: 'Nunito', system-ui, sans-serif;
+      --navy-shadow: 0 3px #142039, 0 6px 12px rgba(4, 30, 76, 0.22);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
     html, body {
       width: 100%; height: 100%; overflow: hidden;
-      font-family: 'Nunito', system-ui, sans-serif;
-      background: linear-gradient(180deg, #64c8f2 0%, #9ce4fc 55%, #37b7d4 100%);
-      color: var(--navy);
+      font: 600 16px var(--font);
+      color: var(--ink);
+      background: radial-gradient(ellipse at 42% 60%, #9adffc, #2999e4);
     }
-    #world {
-      position: fixed; inset: 0; width: 100vw; height: 100vh; display: block;
+    #world { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+
+    /* Startup Splash */
+    #startup {
+      position: fixed; inset: 0; z-index: 90;
+      background: radial-gradient(ellipse at 42% 60%, #9adffc, #2999e4);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+      transition: opacity .35s ease;
+    }
+    #startup.hide { opacity: 0; pointer-events: none; }
+    .splash-title {
+      font-family: var(--round); font-size: 64px; color: #fff;
+      -webkit-text-stroke: 7px var(--ink); paint-order: stroke;
+      transform: skewX(-9deg); text-shadow: 0 6px var(--ink); line-height: 1;
+    }
+    .splash-title em { font-style: normal; color: var(--gold); }
+    .splash-bar {
+      width: 160px; height: 13px; border: 2px solid var(--ink); border-radius: 20px; overflow: hidden; background: #142c47;
+    }
+    .splash-bar > i {
+      display: block; height: 100%; width: 100%;
+      background: repeating-linear-gradient(120deg, #ffdf5b 0 11px, #fcb838 12px 21px);
     }
 
-    /* Top HUD */
-    .hud-top {
-      position: fixed; top: 16px; left: 16px; right: 16px;
-      display: flex; justify-content: space-between; align-items: flex-start;
-      pointer-events: none; z-index: 10; gap: 12px;
+    /* Top-left Brand */
+    .hud-tl {
+      position: fixed; top: 16px; left: 22px; z-index: 15;
+      display: flex; align-items: center; gap: 10px;
     }
-    .pill-card {
-      background: var(--cream);
-      border: 3px solid var(--navy);
-      box-shadow: 0 5px 0 var(--navy);
-      border-radius: 18px;
-      padding: 10px 16px;
-      pointer-events: auto;
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
+    #brand {
+      display: flex; align-items: center; gap: 10px; background: none; border: none; cursor: pointer; text-align: left;
     }
-    .brand-title {
-      font-family: 'Fredoka', sans-serif;
-      font-size: 24px;
-      color: var(--navy);
-      line-height: 1;
+    .brand-svg { width: 72px; height: 72px; transform: rotate(-9deg); filter: drop-shadow(0 3px var(--ink)); flex-shrink: 0; }
+    .wordmark {
+      font-family: var(--round); font-size: 38px; line-height: .88; color: #fff;
+      transform: skewX(-10deg); -webkit-text-stroke: 6px var(--ink); paint-order: stroke;
+      text-shadow: 0 2px var(--ink), 0 4px var(--ink);
     }
-    .brand-sub { font-size: 11px; font-weight: 800; color: var(--navy-2); opacity: 0.75; text-transform: uppercase; letter-spacing: .06em; }
-    .online-dot {
-      width: 10px; height: 10px; border-radius: 50%; background: #26de81;
-      border: 2px solid var(--navy); display: inline-block;
+    .wordmark em { font-style: normal; color: var(--gold); }
+    #online {
+      display: inline-flex; align-items: center; gap: 6px; margin-top: 5px;
+      background: rgba(16, 40, 69, 0.88); border: 1px solid rgba(255,255,255,0.48);
+      border-radius: 18px; padding: 4px 10px 4px 8px;
+      font-size: 12px; font-weight: 800; color: #fff;
     }
-    .online-chip {
-      background: var(--cream-2); border: 2px solid var(--navy); border-radius: 999px;
-      padding: 4px 10px; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px;
-    }
-    .btn {
-      font-family: 'Fredoka', sans-serif;
-      font-size: 15px;
-      background: var(--gold);
-      color: var(--navy);
-      border: 3px solid var(--navy);
-      box-shadow: 0 4px 0 var(--navy);
-      border-radius: 14px;
-      padding: 9px 16px;
-      cursor: pointer;
-      transition: transform .1s, box-shadow .1s;
-      text-decoration: none;
-      display: inline-flex; align-items: center; gap: 6px;
-    }
-    .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--navy); }
-    .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--navy); }
-    .btn-cream { background: var(--cream); }
-    .btn-coral { background: var(--coral); color: #fff; }
-    .btn-navy { background: var(--navy); color: var(--cream); }
-
-    /* Bottom Dock */
-    .dock {
-      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
-      display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;
-      background: rgba(255, 248, 234, 0.92);
-      backdrop-filter: blur(8px);
-      border: 3px solid var(--navy);
-      box-shadow: 0 6px 0 var(--navy);
-      border-radius: 22px;
-      padding: 8px 12px;
-      z-index: 10;
-    }
-    .hint-chip {
-      position: fixed; bottom: 92px; left: 50%; transform: translateX(-50%);
-      background: rgba(24, 49, 79, 0.85); color: var(--cream);
-      padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
-      z-index: 9; pointer-events: none;
+    #online i {
+      width: 8px; height: 8px; border-radius: 50%; background: #67fd98;
+      box-shadow: 0 0 0 2px rgba(86, 194, 121, 0.28); display: inline-block;
     }
 
-    /* Modals */
-    .modal-bg {
-      position: fixed; inset: 0; background: rgba(24, 49, 79, 0.52);
-      backdrop-filter: blur(4px);
-      display: none; align-items: center; justify-content: center;
-      z-index: 30; padding: 18px;
+    /* Top-right Tools */
+    .tools {
+      position: fixed; top: 18px; right: 22px; z-index: 15;
+      display: flex; align-items: center; gap: 10px;
     }
-    .modal-bg.open { display: flex; }
-    .modal {
-      width: 100%; max-width: 540px; max-height: 86vh; overflow-y: auto;
-      background: var(--cream); border: 4px solid var(--navy);
-      box-shadow: 0 10px 0 var(--navy); border-radius: 24px; padding: 24px;
+    .hudBtn {
+      height: 46px; min-width: 46px; border: 3px solid var(--ink); border-radius: 16px;
+      background: linear-gradient(#3e648c, #263f62); color: #fff; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: inset 0 2px rgba(255,255,255,.26), inset 0 -3px rgba(18,39,70,.33), var(--navy-shadow);
+      font-family: var(--round); font-size: 18px; text-decoration: none;
     }
-    .modal-head {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2px dashed rgba(24,49,79,.2);
+    .hudBtn.round { width: 46px; border-radius: 50%; padding: 0; }
+    .hudBtn.wallet {
+      padding: 0 17px; color: var(--ink);
+      background: linear-gradient(#ffe97e, #ffb931);
+      box-shadow: inset 0 3px #fff3ae, inset 0 -4px #ed8c26, var(--navy-shadow);
     }
-    .modal-head h2 { font-family: 'Fredoka', sans-serif; font-size: 26px; }
-    .x-btn {
-      width: 34px; height: 34px; border-radius: 10px; border: 2px solid var(--navy);
-      background: var(--cream-2); font-weight: 900; cursor: pointer;
+    .hudBtn:hover { transform: translateY(-1px); }
+
+    /* Bottom-left Minimap + Hints */
+    .hud-bl {
+      position: fixed; left: 22px; bottom: 18px; z-index: 15;
+      display: flex; align-items: flex-end; gap: 14px;
     }
-    .info-box {
-      background: #fff; border: 2px solid var(--navy); border-radius: 16px;
-      padding: 14px; margin-bottom: 12px;
+    #mapBtn {
+      position: relative; width: 132px; height: 132px; border-radius: 50%;
+      border: 4px solid var(--ink); background: #d8f6ff; padding: 4px;
+      box-shadow: var(--navy-shadow); cursor: pointer;
     }
-    .info-box h3 { font-family: 'Fredoka', sans-serif; font-size: 18px; margin-bottom: 4px; }
-    .info-box p { font-size: 14px; line-height: 1.45; opacity: .9; }
-    .tag {
-      display: inline-block; font-size: 11px; font-weight: 800; padding: 2px 8px;
-      border-radius: 999px; border: 2px solid var(--navy); background: var(--gold); margin-bottom: 6px;
+    #minimap { width: 100%; height: 100%; border-radius: 50%; border: 2px solid #244c70; background: #80e7fc; display: block; }
+    .map-n {
+      position: absolute; top: 3px; left: 50%; transform: translateX(-50%);
+      font-family: var(--round); font-size: 12px; color: #fff; -webkit-text-stroke: 3px var(--ink); paint-order: stroke;
     }
-    .coin-row {
-      display: flex; justify-content: space-between; align-items: center;
-      background: #fff; border: 2px solid var(--navy); border-radius: 14px;
-      padding: 12px 14px; margin-bottom: 10px; gap: 10px;
+    .kbd {
+      display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px;
+      font-size: 12px; font-weight: 900; color: var(--ink);
+      background: linear-gradient(#fffef6, #f3e8cd); border: 2px solid var(--ink);
+      border-radius: 7px; box-shadow: inset 0 -2px #e6d3ac, 0 1px var(--ink);
     }
+    .map-m { position: absolute; right: -2px; bottom: -2px; width: 28px; height: 28px; }
+    #hints { display: grid; gap: 6px; padding-bottom: 4px; }
+    .hint-row {
+      display: flex; align-items: center; gap: 8px;
+      font-family: var(--round); font-size: 15px; color: #fff;
+      -webkit-text-stroke: 3px var(--ink); paint-order: stroke; text-shadow: 0 2px var(--ink);
+    }
+    .hint-row .kbd { min-width: 54px; -webkit-text-stroke: 0; text-shadow: none; }
+
+    /* Bottom-center Dock */
+    #dock {
+      position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 15;
+      display: flex; gap: 14px;
+    }
+    .quick {
+      position: relative; width: 77px; background: none; border: none; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .quick .q-num { position: absolute; top: -6px; left: 0; z-index: 2; }
+    .quick-tile {
+      width: 67px; height: 63px; border-radius: 20px; border: 3px solid #192e4e;
+      display: grid; place-items: center;
+      box-shadow: inset 0 3px rgba(255,255,255,.6), inset 0 -5px var(--shade), inset 0 0 0 3px rgba(255,255,255,.32), 0 3px 0 #152845;
+      background: linear-gradient(180deg, var(--light), var(--tone));
+      transition: transform .1s;
+    }
+    .quick:hover .quick-tile { transform: translateY(-2px); }
+    .q-market { --light: #9cffe0; --tone: #2ec28e; --shade: #059270; }
+    .q-launch { --light: #fff693; --tone: #ffb71c; --shade: #e58013; }
+    .q-agents { --light: #c7caff; --tone: #7f86ff; --shade: #4951aa; }
+    .q-bag { --light: #ffd0a9; --tone: #ff6e51; --shade: #bf3730; }
+    .quick-lbl {
+      font-family: var(--round); font-size: 17px; line-height: 1; color: #fff;
+      -webkit-text-stroke: 4.5px #162d4d; paint-order: stroke; text-shadow: 0 3px 0 #102643;
+      white-space: nowrap;
+    }
+
+    /* Bottom-right Comms */
+    .hud-br {
+      position: fixed; right: 22px; bottom: 18px; z-index: 15;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .comms-btn { height: 50px; padding: 0 16px; border-radius: 18px; }
     .chat-box {
-      position: fixed; left: 16px; bottom: 92px; width: 290px;
-      background: rgba(255, 248, 234, 0.94); border: 3px solid var(--navy);
-      box-shadow: 0 5px 0 var(--navy); border-radius: 18px; padding: 12px;
-      z-index: 12; display: none;
+      position: fixed; right: 22px; bottom: 80px; width: 295px; z-index: 16;
+      background: var(--paper); border: 3px solid var(--ink); border-radius: 18px;
+      padding: 12px; box-shadow: var(--navy-shadow); display: none;
     }
     .chat-box.open { display: block; }
-    .chat-log { max-height: 130px; overflow-y: auto; font-size: 12px; margin-bottom: 8px; display: grid; gap: 4px; }
-    .chat-inp {
-      width: 100%; padding: 7px 10px; border: 2px solid var(--navy);
-      border-radius: 10px; font-family: 'Nunito', sans-serif; font-weight: 700;
+    .chat-log { max-height: 130px; overflow-y: auto; font-size: 13px; margin-bottom: 8px; display: grid; gap: 4px; }
+    .chat-inp { width: 100%; padding: 8px 10px; border: 2px solid var(--ink); border-radius: 10px; font: 700 13px var(--font); }
+
+    /* Modals matching bawk.fun .panel */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 40;
+      background: linear-gradient(180deg, rgba(13,47,83,.48), rgba(12,48,87,.54));
+      backdrop-filter: blur(3px);
+      display: none; align-items: center; justify-content: center; padding: 18px;
     }
-    .inp {
-      width: 100%; padding: 10px 12px; border: 2px solid var(--navy);
-      border-radius: 12px; font-family: 'Nunito', sans-serif; font-weight: 700; margin-bottom: 10px;
+    .modal-bg.open { display: flex; }
+    .panel {
+      width: 100%; max-width: 640px; max-height: 86vh; overflow: hidden;
+      background: var(--paper); border: 4px solid var(--ink); border-radius: 29px;
+      box-shadow: 0 6px 0 #111c31, 0 25px 56px rgba(8,30,67,.5);
+      display: flex; flex-direction: column;
     }
-    @media (max-width: 700px) {
-      .hud-top { flex-direction: column; align-items: stretch; }
-      .dock { width: calc(100% - 20px); }
+    .deckHeader {
+      min-height: 70px; padding: 11px 18px; border-bottom: 3px solid var(--ink);
+      display: flex; align-items: center; justify-content: space-between;
+      background:
+        repeating-linear-gradient(-50deg, transparent 0 34px, rgba(255,255,255,.04) 35px 59px),
+        linear-gradient(150deg, var(--edge, #5786c9), var(--acc, #356db4) 56%, var(--deep, #224a82));
+      box-shadow: inset 0 3px rgba(255,255,255,.26), inset 0 -4px rgba(0,0,0,.08);
+      color: #fff;
+    }
+    .deckHeader.green { --edge: #24b197; --acc: #068d77; --deep: #05625f; }
+    .deckHeader.gold { --edge: #e48a38; --acc: #b5632c; --deep: #913e1e; }
+    .deckHeader.purple { --edge: #7670e9; --acc: #524cbb; --deep: #383785; }
+    .deckHeader.coral { --edge: #ed5a3e; --acc: #da4431; --deep: #9d2f28; }
+    .deckTitle { font-family: var(--round); font-size: 26px; -webkit-text-stroke: 3px var(--ink); paint-order: stroke; }
+    .exit {
+      width: 37px; height: 37px; border: 2px solid var(--ink); border-radius: 13px;
+      background: linear-gradient(#ff7663, #ed4937); color: #fff; font-weight: 900; font-size: 16px; cursor: pointer;
+    }
+    .panel-body { padding: 20px 22px; overflow-y: auto; display: grid; gap: 12px; }
+    .cta {
+      min-height: 46px; padding: 0 18px; border: 2px solid var(--ink); border-radius: 14px;
+      background: linear-gradient(#ffe97d, #ffc23e); color: var(--ink);
+      font-family: var(--round); font-size: 19px; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: inset 0 2px #fff3af, inset 0 -3px #e58b24, 0 2px #162b47;
+    }
+    .soft {
+      min-height: 40px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 12px;
+      background: #edf5fb; color: var(--ink); font-weight: 800; font-size: 14px; cursor: pointer;
+      box-shadow: inset 0 2px #fff, inset 0 -3px #bbcfde, 0 2px #162b47;
+    }
+    .lineButton {
+      background: #fff; border: 2px solid #ccd9dd; border-radius: 14px;
+      padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .explain { background: #fff2c8; border: 2px solid #e5cd8c; border-radius: 14px; padding: 13px 15px; font-size: 14px; }
+    .coin-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .coin-card { background: #fff; border: 2px solid #ccd9dd; border-radius: 16px; padding: 14px; display: grid; gap: 8px; }
+    .inp { width: 100%; padding: 10px 12px; border: 2px solid #ccd9dd; border-radius: 12px; font: 700 14px var(--font); background: #fff; }
+
+    @media (max-width: 780px) {
+      #hints { display: none; }
+      .coin-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
+  <div id="startup">
+    <div class="splash-title">CLUCK <em>AIR</em></div>
+    <div class="splash-bar"><i></i></div>
+  </div>
+
   <canvas id="world"></canvas>
 
-  <div class="hud-top">
-    <div class="pill-card">
+  <!-- Top-left Brand -->
+  <div class="hud-tl">
+    <button id="brand" aria-label="Cluck Air menu">
+      <svg class="brand-svg" viewBox="0 0 80 80">
+        <circle cx="40" cy="40" r="36" fill="#ffce44" stroke="#172e4a" stroke-width="5"/>
+        <circle cx="40" cy="43" r="24" fill="#fffaf0" stroke="#172e4a" stroke-width="4"/>
+        <path d="M30 17 C33 9, 41 9, 43 16 C47 10, 54 13, 50 21 Z" fill="#ff4747" stroke="#172e4a" stroke-width="3.5"/>
+        <rect x="21" y="29" width="16" height="11" rx="5" fill="#245793" stroke="#172e4a" stroke-width="3"/>
+        <rect x="43" y="29" width="16" height="11" rx="5" fill="#245793" stroke="#172e4a" stroke-width="3"/>
+        <polygon points="35,44 45,44 40,54" fill="#ff9f1a" stroke="#172e4a" stroke-width="3"/>
+      </svg>
       <div>
-        <div class="brand-title">CLUCK AIR</div>
-        <div class="brand-sub">Prototype · Agent Airfield</div>
+        <div class="wordmark">CLUCK <em>AIR</em></div>
+        <div id="online"><i></i><span>18 online</span></div>
       </div>
-      <span class="online-chip"><span class="online-dot"></span><span id="online-count">18</span> pilots</span>
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;pointer-events:auto;">
-      <button class="btn btn-cream" id="ca-btn">$CLUCK · Soon</button>
-      <button class="btn btn-coral" id="open-hatch-top">Hatch Agent</button>
+    </button>
+  </div>
+
+  <!-- Top-right Tools -->
+  <div class="tools">
+    <a class="hudBtn round" href="https://x.com" target="_blank" rel="noopener noreferrer" aria-label="X">𝕏</a>
+    <button class="hudBtn round" id="btn-sound" aria-label="Sound">🔊</button>
+    <button class="hudBtn round" data-open="menu" aria-label="Settings">⚙</button>
+    <button class="hudBtn wallet" data-open="wallet">Connect wallet</button>
+  </div>
+
+  <!-- Bottom-left Minimap + Hints -->
+  <div class="hud-bl">
+    <button id="mapBtn" data-open="map" aria-label="Open flight map">
+      <span class="map-n">N</span>
+      <canvas id="minimap" width="120" height="120"></canvas>
+      <span class="kbd map-m">M</span>
+    </button>
+    <div id="hints">
+      <div class="hint-row"><span class="kbd">WASD</span> Move</div>
+      <div class="hint-row"><span class="kbd">Mouse</span> Look</div>
+      <div class="hint-row"><span class="kbd">Space</span> Jump</div>
+      <div class="hint-row"><span class="kbd">Esc</span> Cursor</div>
     </div>
   </div>
 
-  <div class="hint-chip">WASD / Arrows move pilot · Drag mouse to orbit · Press T to chat</div>
+  <!-- Bottom-center Dock -->
+  <div id="dock">
+    <button class="quick" data-open="market">
+      <span class="kbd q-num">1</span>
+      <div class="quick-tile q-market">
+        <svg width="38" height="38" viewBox="0 0 40 40">
+          <rect x="5" y="20" width="7" height="14" rx="2" fill="#fff" stroke="#172e4a" stroke-width="2.5"/>
+          <rect x="16" y="13" width="7" height="21" rx="2" fill="#fff" stroke="#172e4a" stroke-width="2.5"/>
+          <circle cx="29" cy="14" r="7" fill="#ffce44" stroke="#172e4a" stroke-width="2.5"/>
+        </svg>
+      </div>
+      <span class="quick-lbl">Market</span>
+    </button>
+    <button class="quick" data-open="launch">
+      <span class="kbd q-num">2</span>
+      <div class="quick-tile q-launch">
+        <svg width="38" height="38" viewBox="0 0 40 40">
+          <path d="M20 5 C28 12, 28 24, 20 33 C12 24, 12 12, 20 5 Z" fill="#fff" stroke="#172e4a" stroke-width="2.5"/>
+          <circle cx="20" cy="17" r="3.5" fill="#ff4747" stroke="#172e4a" stroke-width="2"/>
+        </svg>
+      </div>
+      <span class="quick-lbl">Launch</span>
+    </button>
+    <button class="quick" data-open="agents">
+      <span class="kbd q-num">3</span>
+      <div class="quick-tile q-agents">
+        <svg width="38" height="38" viewBox="0 0 40 40">
+          <rect x="8" y="11" width="24" height="19" rx="6" fill="#fff" stroke="#172e4a" stroke-width="2.5"/>
+          <circle cx="15" cy="20" r="2.8" fill="#172e4a"/>
+          <circle cx="25" cy="20" r="2.8" fill="#172e4a"/>
+          <line x1="20" y1="5" x2="20" y2="11" stroke="#172e4a" stroke-width="2.5"/>
+        </svg>
+      </div>
+      <span class="quick-lbl">Agents</span>
+    </button>
+    <button class="quick" data-open="bag">
+      <span class="kbd q-num">4</span>
+      <div class="quick-tile q-bag">
+        <svg width="38" height="38" viewBox="0 0 40 40">
+          <rect x="7" y="13" width="26" height="20" rx="5" fill="#c97a3d" stroke="#172e4a" stroke-width="2.5"/>
+          <path d="M15 13 V9 H25 V13" fill="none" stroke="#172e4a" stroke-width="2.5"/>
+          <rect x="14" y="13" width="3" height="20" fill="#ffce44"/>
+          <rect x="23" y="13" width="3" height="20" fill="#ffce44"/>
+        </svg>
+      </div>
+      <span class="quick-lbl">Flight bag</span>
+    </button>
+  </div>
+
+  <!-- Bottom-right Comms -->
+  <div class="hud-br">
+    <button class="hudBtn comms-btn" id="toggle-chat">💬 <span class="kbd">T</span></button>
+    <button class="hudBtn comms-btn" id="ptt-btn">🎙 Hold V</button>
+  </div>
 
   <div class="chat-box" id="chat-box">
     <div class="chat-log" id="chat-log">
-      <div><strong>Pilot_04:</strong> Welcome to Cluck Air airfield.</div>
-      <div><strong>Agent_Q:</strong> Finished quantum hardware briefing.</div>
-      <div><strong>Coop_SOL:</strong> Checking the Market building.</div>
+      <div><strong>Pilot_07:</strong> Checking the Launchpad hangar.</div>
+      <div><strong>Qubit_Bot:</strong> Quantum report ready in Agents bay.</div>
     </div>
-    <input class="chat-inp" id="chat-inp" placeholder="Say something (Enter)..." />
+    <input class="chat-inp" id="chat-inp" placeholder="Nearby chat (Enter)..." />
   </div>
 
-  <div class="dock">
-    <button class="btn btn-cream" data-modal="school">Flight School</button>
-    <button class="btn btn-cream" data-modal="map">Flight Map</button>
-    <button class="btn btn-cream" data-modal="bag">Flight Bag</button>
-    <button class="btn" data-modal="agents">Agents Tower</button>
-    <button class="btn btn-navy" id="toggle-chat">Chat (T)</button>
-  </div>
-
-  <!-- Flight School -->
-  <div class="modal-bg" id="modal-school">
-    <div class="modal">
-      <div class="modal-head"><h2>Flight School</h2><button class="x-btn" data-close>X</button></div>
-      <div class="info-box">
-        <span class="tag">Step 01</span>
-        <h3>Launch a coin on Pump.fun</h3>
-        <p>Every coin launched from Cluck Air hatches a paired chicken pilot agent inside the Agents Tower.</p>
-      </div>
-      <div class="info-box">
-        <span class="tag">Step 02</span>
-        <h3>Creator fees fuel research</h3>
-        <p>Trading fees from the coin fund scheduled research topics — Quantum hardware, Post-quantum crypto, Privacy cryptography, or custom briefs.</p>
-      </div>
-      <div class="info-box">
-        <span class="tag">Step 03</span>
-        <h3>Roam the 3D airfield</h3>
-        <p>Use WASD or arrow keys to walk your pilot around the runway, Market building, and Agents Tower.</p>
-      </div>
-      <button class="btn btn-coral" data-close style="width:100%;justify-content:center;">Got it, let's fly</button>
-    </div>
-  </div>
-
-  <!-- Flight Map -->
-  <div class="modal-bg" id="modal-map">
-    <div class="modal">
-      <div class="modal-head"><h2>Flight Map</h2><button class="x-btn" data-close>X</button></div>
-      <div class="coin-row">
-        <div><strong>Runway Strip</strong><div style="font-size:12px;opacity:.75;">Center airfield spawn</div></div>
-        <button class="btn" data-tp="0,0,8">Fly Here</button>
-      </div>
-      <div class="coin-row">
-        <div><strong>Market Building</strong><div style="font-size:12px;opacity:.75;">Launched coins &amp; charts</div></div>
-        <button class="btn" data-tp="-11,0,-4">Fly Here</button>
-      </div>
-      <div class="coin-row">
-        <div><strong>Agents Tower</strong><div style="font-size:12px;opacity:.75;">Live research briefings</div></div>
-        <button class="btn" data-tp="11,0,-4">Fly Here</button>
+  <!-- Market Modal -->
+  <div class="modal-bg" id="modal-market">
+    <div class="panel">
+      <div class="deckHeader green"><span class="deckTitle">Market</span><button class="exit" data-close>✕</button></div>
+      <div class="panel-body">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div>
+            <h3 style="font-family:var(--round);font-size:28px;">All tokens</h3>
+            <p style="font-size:13px;opacity:.75;">Every confirmed Cluck Air launch.</p>
+          </div>
+          <button class="cta" data-open="launch">+ Launch token</button>
+        </div>
+        <div class="coin-grid">
+          <div class="coin-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div><strong>Chick</strong><div style="font-size:12px;opacity:.7;">$CHICK</div></div>
+              <span>☆</span>
+            </div>
+            <div style="font-family:var(--round);font-size:20px;">Qubit</div>
+            <div style="font-size:12px;color:#b5632c;font-weight:800;">Quantum hardware</div>
+            <p style="font-size:12px;opacity:.8;">Which quantum processors ran the most demanding experiments recently?</p>
+            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;"><span>● Report ready</span><span>MC $1.78K</span></div>
+          </div>
+          <div class="coin-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div><strong>Nest</strong><div style="font-size:12px;opacity:.7;">$NEST</div></div>
+              <span>☆</span>
+            </div>
+            <div style="font-family:var(--round);font-size:20px;">Lattice</div>
+            <div style="font-size:12px;color:#b5632c;font-weight:800;">Post-quantum crypto</div>
+            <p style="font-size:12px;opacity:.8;">Tracking ML-KEM adoption across Solana wallets and TLS handshakes.</p>
+            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;"><span>● Report ready</span><span>MC $1.82K</span></div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- Flight Bag -->
-  <div class="modal-bg" id="modal-bag">
-    <div class="modal">
-      <div class="modal-head"><h2>Flight Bag · Market</h2><button class="x-btn" data-close>X</button></div>
-      <div class="coin-row">
-        <div><strong>$CHICK · Hatchling Alpha</strong><div style="font-size:12px;opacity:.75;">Topic: Quantum hardware · MC $1.8K</div></div>
-        <span class="tag" style="margin:0;">ACTIVE</span>
+  <!-- Launch Modal -->
+  <div class="modal-bg" id="modal-launch">
+    <div class="panel">
+      <div class="deckHeader coral"><span class="deckTitle">Launch a coin</span><button class="exit" data-close>✕</button></div>
+      <div class="panel-body">
+        <div class="explain">Launching on Pump.fun hatches a dedicated pilot agent in the Agents bay. 100% of creator fees power scheduled research briefings.</div>
+        <input class="inp" id="l-name" placeholder="Coin Name (e.g. Turbo Duck)" />
+        <input class="inp" id="l-ticker" placeholder="Ticker (e.g. DUCK)" />
+        <select class="inp" id="l-topic">
+          <option>Quantum hardware</option>
+          <option>Post-quantum cryptography</option>
+          <option>Privacy cryptography</option>
+          <option>Solana AI agents</option>
+        </select>
+        <div id="l-msg" style="font-size:13px;font-weight:800;color:var(--green);"></div>
+        <button class="soft" id="l-preview">Preview Boarding Pass</button>
+        <a href="https://pump.fun/create" target="_blank" rel="noopener noreferrer" class="cta">Launch on Pump.fun →</a>
       </div>
-      <div class="coin-row">
-        <div><strong>$EGG · Nest Protocol</strong><div style="font-size:12px;opacity:.75;">Topic: Privacy cryptography · MC $2.1K</div></div>
-        <span class="tag" style="margin:0;">ACTIVE</span>
-      </div>
-      <button class="btn btn-coral" id="open-hatch-bag" style="width:100%;justify-content:center;margin-top:8px;">Hatch New Coin Agent</button>
     </div>
   </div>
 
-  <!-- Agents Tower -->
+  <!-- Agents Modal -->
   <div class="modal-bg" id="modal-agents">
-    <div class="modal">
-      <div class="modal-head"><h2>Agents Tower</h2><button class="x-btn" data-close>X</button></div>
-      <div class="info-box">
-        <span class="tag">Quantum Hardware</span>
-        <h3>Pilot Report #04 — $CHICK</h3>
-        <p>Summary: Superconducting qubit error rates continue dropping below threshold milestones across 2026 roadmaps, keeping fault-tolerant timelines on track for commercial pilots.</p>
+    <div class="panel">
+      <div class="deckHeader purple"><span class="deckTitle">Agents Tower</span><button class="exit" data-close>✕</button></div>
+      <div class="panel-body">
+        <div class="lineButton">
+          <div><strong>Qubit · $CHICK</strong><div style="font-size:12px;opacity:.75;">Quantum hardware · Latest report ready</div></div>
+          <span class="soft" style="display:inline-grid;place-items:center;">LIVE</span>
+        </div>
+        <div class="lineButton">
+          <div><strong>Lattice · $NEST</strong><div style="font-size:12px;opacity:.75;">Post-quantum crypto · Latest report ready</div></div>
+          <span class="soft" style="display:inline-grid;place-items:center;">LIVE</span>
+        </div>
+        <button class="cta" data-open="launch">Hatch New Agent</button>
       </div>
-      <div class="info-box">
-        <span class="tag">Post-Quantum Crypto</span>
-        <h3>Pilot Report #07 — $EGG</h3>
-        <p>Summary: Lattice-based KEM standards (ML-KEM) are seeing broader wallet and TLS adoption while keeping handshake latency practical for mobile users.</p>
-      </div>
-      <button class="btn btn-coral" id="open-hatch-agents" style="width:100%;justify-content:center;">Create Research Agent</button>
     </div>
   </div>
 
-  <!-- Hatch Agent Modal -->
-  <div class="modal-bg" id="modal-hatch">
-    <div class="modal">
-      <div class="modal-head"><h2>Hatch New Agent</h2><button class="x-btn" data-close>X</button></div>
-      <label style="font-size:12px;font-weight:800;">Agent / Coin Name</label>
-      <input class="inp" id="hatch-name" placeholder="e.g. Turbo Duck" />
-      <label style="font-size:12px;font-weight:800;">Research Topic</label>
-      <select class="inp" id="hatch-topic">
-        <option>Quantum hardware</option>
-        <option>Post-quantum cryptography</option>
-        <option>Privacy cryptography</option>
-        <option>Solana MEV &amp; agents</option>
-      </select>
-      <div id="hatch-msg" style="font-size:12px;font-weight:800;color:#1b8a5a;margin-bottom:10px;"></div>
-      <div style="display:grid;gap:8px;">
-        <button class="btn" id="hatch-sim-btn" style="justify-content:center;">Preview Agent Card (Free)</button>
-        <a href="https://pump.fun/create" target="_blank" rel="noopener noreferrer" class="btn btn-coral" style="justify-content:center;">Launch on Pump.fun →</a>
+  <!-- Flight Bag Modal -->
+  <div class="modal-bg" id="modal-bag">
+    <div class="panel">
+      <div class="deckHeader gold"><span class="deckTitle">Flight bag</span><button class="exit" data-close>✕</button></div>
+      <div class="panel-body">
+        <div class="explain">Your pilot gear, saved watchlists, and launched coin boarding passes appear here.</div>
+        <div class="lineButton"><div><strong>Aviator Helmet + Goggles</strong><div style="font-size:12px;opacity:.7;">Equipped · Cluck Air Pilot</div></div><button class="soft" data-close>Equipped</button></div>
+        <div class="lineButton"><div><strong>Leather Flight Backpack</strong><div style="font-size:12px;opacity:.7;">Standard Issue</div></div><button class="soft" data-close>Equipped</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Flight Map Modal -->
+  <div class="modal-bg" id="modal-map">
+    <div class="panel" style="max-width:540px;">
+      <div class="deckHeader"><span class="deckTitle">Flight map</span><button class="exit" data-close>✕</button></div>
+      <div class="panel-body">
+        <div class="lineButton"><div><strong>Central Plaza</strong><div style="font-size:12px;opacity:.7;">In front of Launchpad hangar</div></div><button class="cta" data-tp="0,0,10">Fly Here</button></div>
+        <div class="lineButton"><div><strong>Market Pavilion</strong><div style="font-size:12px;opacity:.7;">Left teal pavilion</div></div><button class="cta" data-tp="-11,0,2">Fly Here</button></div>
+        <div class="lineButton"><div><strong>Agents Bay</strong><div style="font-size:12px;opacity:.7;">Right royal-blue bay</div></div><button class="cta" data-tp="11,0,2">Fly Here</button></div>
+        <div class="lineButton"><div><strong>South Runway</strong><div style="font-size:12px;opacity:.7;">Parked biplane &amp; Flight School</div></div><button class="cta" data-tp="0,0,19">Fly Here</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Menu & Wallet Modals -->
+  <div class="modal-bg" id="modal-menu">
+    <div class="panel" style="max-width:440px;">
+      <div class="deckHeader"><span class="deckTitle">Cluck Air Menu</span><button class="exit" data-close>✕</button></div>
+      <div class="panel-body">
+        <div class="explain">Prototype Airfield · Placeholder brand ready for final naming &amp; domain.</div>
+        <button class="cta" data-open="launch">Launch a Coin</button>
+        <button class="soft" data-open="map">Open Flight Map</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="modal-wallet">
+    <div class="panel" style="max-width:430px;">
+      <div class="deckHeader gold"><span class="deckTitle">Connect Wallet</span><button class="exit" data-close>✕</button></div>
+      <div class="panel-body">
+        <div class="explain">Connect Phantom to view your boarding passes and launch on Pump.fun.</div>
+        <button class="cta" id="phantom-btn">Connect Phantom</button>
+        <div id="w-msg" style="font-size:13px;font-weight:800;color:var(--blue);"></div>
       </div>
     </div>
   </div>
@@ -298,161 +473,260 @@
     import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 
     const canvas = document.getElementById('world');
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x76d6f5);
-    scene.fog = new THREE.FogExp2(0x88dff8, 0.014);
+    scene.background = new THREE.Color(0x4fb6ee);
+    scene.fog = new THREE.FogExp2(0x7cd3f7, 0.009);
 
-    const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 220);
+    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 260);
 
-    // Lights
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x3b8f6f, 1.05));
-    const sun = new THREE.DirectionalLight(0xfff5d6, 1.35);
-    sun.position.set(18, 28, 16);
+    // Sunlit tropical lighting
+    scene.add(new THREE.HemisphereLight(0xdff6ff, 0x4ca85a, 1.15));
+    const sun = new THREE.DirectionalLight(0xfff4d6, 1.65);
+    sun.position.set(22, 34, 24);
     sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.left = -35; sun.shadow.camera.right = 35;
+    sun.shadow.camera.top = 35; sun.shadow.camera.bottom = -35;
     scene.add(sun);
 
-    // Ocean
+    function makeSignTexture(text, bg, fg, sub = '') {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 140;
+      const x = c.getContext('2d');
+      x.fillStyle = bg; x.fillRect(0, 0, 512, 140);
+      x.strokeStyle = '#172e4a'; x.lineWidth = 10; x.strokeRect(5, 5, 502, 130);
+      x.fillStyle = fg; x.font = '900 70px Impact, Arial Black, sans-serif';
+      x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText(text, 256, sub ? 56 : 72);
+      if (sub) { x.font = '700 24px sans-serif'; x.fillText(sub, 256, 108); }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    // Ocean + foam + island + plaza
     const ocean = new THREE.Mesh(
-      new THREE.CylinderGeometry(90, 90, 1, 48),
-      new THREE.MeshStandardMaterial({ color: 0x22b8cf, roughness: 0.3, metalness: 0.05 })
+      new THREE.CylinderGeometry(130, 130, 1, 64),
+      new THREE.MeshStandardMaterial({ color: 0x1ebbd7, roughness: 0.25 })
     );
-    ocean.position.y = -1.2;
+    ocean.position.y = -1.6;
     scene.add(ocean);
 
-    // Sand beach
-    const beach = new THREE.Mesh(
-      new THREE.CylinderGeometry(21, 23, 1.4, 36),
-      new THREE.MeshStandardMaterial({ color: 0xf7e1a0, roughness: 0.9 })
+    const foam = new THREE.Mesh(
+      new THREE.RingGeometry(27.5, 29.2, 64),
+      new THREE.MeshBasicMaterial({ color: 0xdff9ff, side: THREE.DoubleSide })
     );
-    beach.position.y = -0.7;
-    beach.receiveShadow = true;
+    foam.rotation.x = -Math.PI / 2; foam.position.y = -1.06;
+    scene.add(foam);
+
+    const beach = new THREE.Mesh(
+      new THREE.CylinderGeometry(27.5, 29, 1.4, 48),
+      new THREE.MeshStandardMaterial({ color: 0xf7df9c, roughness: 0.9 })
+    );
+    beach.position.y = -0.9; beach.receiveShadow = true;
     scene.add(beach);
 
-    // Grass island plateau
     const grass = new THREE.Mesh(
-      new THREE.CylinderGeometry(18.5, 19.5, 0.8, 36),
-      new THREE.MeshStandardMaterial({ color: 0x5cc96f, roughness: 0.85 })
+      new THREE.CylinderGeometry(25, 26, 0.9, 48),
+      new THREE.MeshStandardMaterial({ color: 0x55c767, roughness: 0.85 })
     );
-    grass.position.y = -0.35;
-    grass.receiveShadow = true;
+    grass.position.y = -0.45; grass.receiveShadow = true;
     scene.add(grass);
 
-    // Runway strip
-    const runway = new THREE.Mesh(
-      new THREE.BoxGeometry(4.6, 0.08, 24),
-      new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.9 })
+    // Tan concrete plaza
+    const plaza = new THREE.Mesh(
+      new THREE.CylinderGeometry(17.5, 17.5, 0.14, 40),
+      new THREE.MeshStandardMaterial({ color: 0xf0dcb4, roughness: 0.88 })
     );
-    runway.position.set(0, 0.08, 0);
-    runway.receiveShadow = true;
+    plaza.position.set(0, 0.02, 3.5); plaza.receiveShadow = true;
+    scene.add(plaza);
+
+    // South Runway
+    const runway = new THREE.Mesh(
+      new THREE.BoxGeometry(36, 0.12, 4.6),
+      new THREE.MeshStandardMaterial({ color: 0x2f3b4c, roughness: 0.9 })
+    );
+    runway.position.set(0, 0.04, 19.5); runway.receiveShadow = true;
     scene.add(runway);
-    for (let z = -9; z <= 9; z += 3.6) {
-      const dash = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.1, 1.6), new THREE.MeshBasicMaterial({ color: 0xfff8ea }));
-      dash.position.set(0, 0.1, z);
+    for (let x = -14; x <= 14; x += 3.5) {
+      const dash = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.14, 0.28), new THREE.MeshBasicMaterial({ color: 0xfff8ea }));
+      dash.position.set(x, 0.06, 19.5);
       scene.add(dash);
     }
 
-    // MARKET building (left)
-    const market = new THREE.Group();
-    const mBody = new THREE.Mesh(new THREE.BoxGeometry(6.5, 4.2, 5.2), new THREE.MeshStandardMaterial({ color: 0xfff8ea }));
-    mBody.position.y = 2.1; mBody.castShadow = true;
-    const mRoof = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.9, 6.0), new THREE.MeshStandardMaterial({ color: 0xff6259 }));
-    mRoof.position.y = 4.6; mRoof.castShadow = true;
-    const mAwning = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.5, 1.8), new THREE.MeshStandardMaterial({ color: 0xf5b82e }));
-    mAwning.position.set(0, 2.4, 3.2);
-    market.add(mBody, mRoof, mAwning);
-    market.position.set(-11, 0, -4);
-    scene.add(market);
-
-    // AGENTS TOWER (right)
-    const tower = new THREE.Group();
-    const tBase = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 3.2, 6.5, 8), new THREE.MeshStandardMaterial({ color: 0xfff8ea }));
-    tBase.position.y = 3.25; tBase.castShadow = true;
-    const tPod = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 2.4, 2.4, 8), new THREE.MeshStandardMaterial({ color: 0x18314f }));
-    tPod.position.y = 7.4; tPod.castShadow = true;
-    const tRoof = new THREE.Mesh(new THREE.ConeGeometry(3.6, 1.6, 8), new THREE.MeshStandardMaterial({ color: 0xf5b82e }));
-    tRoof.position.y = 9.4;
-    const radar = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.4, 0.4), new THREE.MeshStandardMaterial({ color: 0xff6259 }));
-    radar.position.y = 10.6;
-    tower.add(tBase, tPod, tRoof, radar);
-    tower.position.set(11, 0, -4);
-    scene.add(tower);
-
-    // Palm trees
-    function addPalm(x, z) {
+    // Helper: Open-front Pavilion
+    function makePavilion({ x, z, rotY, color, trim, label, signBg }) {
       const g = new THREE.Group();
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.42, 4.2, 7), new THREE.MeshStandardMaterial({ color: 0x8d5b4c }));
-      trunk.position.y = 2.1; trunk.castShadow = true;
-      g.add(trunk);
-      for (let i = 0; i < 5; i++) {
-        const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.16, 2.6), new THREE.MeshStandardMaterial({ color: 0x2ea043 }));
-        leaf.position.y = 4.2;
-        leaf.rotation.y = (i / 5) * Math.PI * 2;
-        leaf.rotation.x = 0.35;
-        leaf.translateZ(1.0);
-        g.add(leaf);
-      }
+      const back = new THREE.Mesh(new THREE.BoxGeometry(9.6, 5.2, 0.7), new THREE.MeshStandardMaterial({ color: 0x162436 }));
+      back.position.set(0, 2.6, -2.5); back.castShadow = true;
+      const sideL = new THREE.Mesh(new THREE.BoxGeometry(0.8, 5.2, 5.2), new THREE.MeshStandardMaterial({ color }));
+      sideL.position.set(-4.5, 2.6, 0); sideL.castShadow = true;
+      const sideR = sideL.clone(); sideR.position.x = 4.5;
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(10.4, 0.8, 6.2), new THREE.MeshStandardMaterial({ color: trim }));
+      roof.position.set(0, 5.4, 0.2); roof.castShadow = true;
+      const sign = new THREE.Mesh(
+        new THREE.BoxGeometry(7.8, 2.0, 0.4),
+        new THREE.MeshBasicMaterial({ map: makeSignTexture(label, signBg, '#ffffff') })
+      );
+      sign.position.set(0, 6.7, 2.4);
+      const interiorScreen = new THREE.Mesh(
+        new THREE.PlaneGeometry(7.2, 2.4),
+        new THREE.MeshBasicMaterial({ map: makeSignTexture(label + ' · LIVE', '#0f2238', '#67fd98', 'READY') })
+      );
+      interiorScreen.position.set(0, 2.8, -2.05);
+      g.add(back, sideL, sideR, roof, sign, interiorScreen);
       g.position.set(x, 0, z);
+      g.rotation.y = rotY;
       scene.add(g);
-    }
-    [[-14, 7], [-12, -12], [14, 7], [13, -12], [-5, -14], [6, -13]].forEach(p => addPalm(p[0], p[1]));
-
-    // Clouds
-    const clouds = [];
-    for (let i = 0; i < 7; i++) {
-      const cg = new THREE.Group();
-      for (let j = 0; j < 3; j++) {
-        const puff = new THREE.Mesh(new THREE.SphereGeometry(1.4 + j * 0.3, 12, 10), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-        puff.position.x = (j - 1) * 1.4;
-        cg.add(puff);
-      }
-      cg.position.set((Math.random() - 0.5) * 44, 15 + Math.random() * 5, (Math.random() - 0.5) * 32 - 8);
-      scene.add(cg);
-      clouds.push(cg);
-    }
-
-    // Chicken pilot factory
-    function makeChicken(bodyColor = 0xfff8ea, hatColor = 0x18314f) {
-      const g = new THREE.Group();
-      const body = new THREE.Mesh(new THREE.SphereGeometry(0.75, 16, 14), new THREE.MeshStandardMaterial({ color: bodyColor }));
-      body.position.y = 0.95; body.castShadow = true;
-      const comb = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.38, 0.55), new THREE.MeshStandardMaterial({ color: 0xff5252 }));
-      comb.position.set(0, 1.72, 0.05);
-      const beak = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.45, 4), new THREE.MeshStandardMaterial({ color: 0xf5b82e }));
-      beak.rotation.x = Math.PI / 2;
-      beak.position.set(0, 1.0, 0.85);
-      const goggles = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.24, 0.2), new THREE.MeshStandardMaterial({ color: hatColor }));
-      goggles.position.set(0, 1.24, 0.62);
-      g.add(body, comb, beak, goggles);
       return g;
     }
 
-    const player = makeChicken(0xfff8ea, 0x18314f);
-    player.position.set(0, 0, 8);
-    scene.add(player);
+    // 3 Curved-Arc Pavilions matching step_4.png
+    const marketPav = makePavilion({ x: -11.5, z: -2.2, rotY: 0.34, color: 0x068d77, trim: 0xffce44, label: 'MARKET', signBg: '#068d77' });
+    const coinTop = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 0.4, 24), new THREE.MeshStandardMaterial({ color: 0xffce44, metalness: 0.4, roughness: 0.3 }));
+    coinTop.rotation.x = Math.PI / 2; coinTop.position.set(0, 8.7, 2.4);
+    marketPav.add(coinTop);
 
-    // NPC chickens wandering
-    const npcs = [];
-    [[-6, 4, 0xffefba], [6, 5, 0xe8f7ff], [-7, -8, 0xffdfdf], [7, -8, 0xeaffea]].forEach(([x, z, col]) => {
-      const c = makeChicken(col, 0x2ec4b6);
-      c.position.set(x, 0, z);
-      scene.add(c);
-      npcs.push({ mesh: c, angle: Math.random() * Math.PI * 2, speed: 2.2, timer: Math.random() * 2 + 1 });
+    const launchPav = makePavilion({ x: 0, z: -5.2, rotY: 0, color: 0xd93834, trim: 0xfff8ea, label: 'LAUNCHPAD', signBg: '#d93834' });
+    const arch = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.6, 0.6, 24, 1, false, 0, Math.PI), new THREE.MeshStandardMaterial({ color: 0xfff8ea }));
+    arch.rotation.z = Math.PI / 2; arch.rotation.y = Math.PI / 2; arch.position.set(0, 5.8, 2.3);
+    launchPav.add(arch);
+
+    const agentsPav = makePavilion({ x: 11.5, z: -2.2, rotY: -0.34, color: 0x2b4eb8, trim: 0x3b68e0, label: 'AGENTS', signBg: '#2b4eb8' });
+    [-2.4, 0, 2.4].forEach(rx => {
+      const bot = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.7, 1.3, 12), new THREE.MeshStandardMaterial({ color: 0x67fd98, emissive: 0x114433 }));
+      bot.position.set(rx, 1.4, -0.5);
+      agentsPav.add(bot);
     });
 
-    // Camera orbit + keyboard movement
-    let camYaw = 0.25, camPitch = 0.48, camDist = 20;
-    let dragging = false, lx = 0, ly = 0;
+    // Control Tower behind Agents
+    const tower = new THREE.Group();
+    const tCol = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.9, 9.5, 8), new THREE.MeshStandardMaterial({ color: 0xfff8ea }));
+    tCol.position.y = 4.75;
+    const tDeck = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 2.6, 2.2, 8), new THREE.MeshStandardMaterial({ color: 0x172e4a }));
+    tDeck.position.y = 10.2;
+    const tCap = new THREE.Mesh(new THREE.ConeGeometry(3.9, 1.5, 8), new THREE.MeshStandardMaterial({ color: 0x356db4 }));
+    tCap.position.y = 12.1;
+    const radar = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.35, 0.35), new THREE.MeshStandardMaterial({ color: 0xffce44 }));
+    radar.position.y = 13.2;
+    tower.add(tCol, tDeck, tCap, radar);
+    tower.position.set(14.5, 0, -11.5);
+    scene.add(tower);
+
+    // Flying Biplane towing CLUCK AIR banner
+    const planeGroup = new THREE.Group();
+    const fuse = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.85, 0.85), new THREE.MeshStandardMaterial({ color: 0xffce44 }));
+    const wing = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.14, 3.8), new THREE.MeshStandardMaterial({ color: 0xd93834 }));
+    wing.position.y = 0.65;
+    const banner = new THREE.Mesh(
+      new THREE.PlaneGeometry(5.6, 1.5),
+      new THREE.MeshBasicMaterial({ map: makeSignTexture('CLUCK AIR', '#d93834', '#ffffff'), side: THREE.DoubleSide })
+    );
+    banner.position.set(-5.2, 0.1, 0);
+    planeGroup.add(fuse, wing, banner);
+    planeGroup.position.set(0, 14.5, -8);
+    scene.add(planeGroup);
+
+    // Props: Palm trees, wooden crates, suitcases, cones, clouds
+    function addPalm(x, z) {
+      const g = new THREE.Group();
+      const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.48, 5.2, 8), new THREE.MeshStandardMaterial({ color: 0x8b5a3c }));
+      tr.position.y = 2.6; tr.castShadow = true;
+      g.add(tr);
+      for (let i = 0; i < 6; i++) {
+        const lf = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.16, 3.1), new THREE.MeshStandardMaterial({ color: 0x269946 }));
+        lf.position.y = 5.2; lf.rotation.y = (i / 6) * Math.PI * 2; lf.rotation.x = 0.38; lf.translateZ(1.2);
+        g.add(lf);
+      }
+      g.position.set(x, 0, z); scene.add(g);
+    }
+    [[-16, -6], [-6.5, -7.5], [6.5, -7.5], [16, -6], [-18, 9], [18, 9]].forEach(p => addPalm(p[0], p[1]));
+
+    function addCrate(x, z, s = 1.2) {
+      const c = new THREE.Mesh(new THREE.BoxGeometry(s, s, s), new THREE.MeshStandardMaterial({ color: 0xc98a4b }));
+      c.position.set(x, s / 2, z); c.castShadow = true; scene.add(c);
+    }
+    addCrate(9.5, 5.5, 1.3); addCrate(11.0, 5.0, 1.0); addCrate(-10.2, 3.8, 1.1);
+
+    for (let i = 0; i < 6; i++) {
+      const cg = new THREE.Group();
+      for (let j = 0; j < 3; j++) {
+        const p = new THREE.Mesh(new THREE.SphereGeometry(2.2 + j * 0.4, 12, 10), new THREE.MeshBasicMaterial({ color: 0xfffdf8 }));
+        p.position.x = (j - 1) * 2.0; cg.add(p);
+      }
+      cg.position.set(-25 + i * 11, 18 + (i % 2) * 3, -24);
+      scene.add(cg);
+    }
+
+    // Detailed Chicken Pilot Builder (aviator helmet, goggles, red scarf, navy bomber jacket, backpack)
+    function makeChicken(hatCol = 0x5c3a21, jacketCol = 0x1d3b66) {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.SphereGeometry(0.85, 18, 16), new THREE.MeshStandardMaterial({ color: 0xfffaf0 }));
+      body.position.y = 1.15; body.castShadow = true;
+      const jacket = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.86, 0.85, 16), new THREE.MeshStandardMaterial({ color: jacketCol }));
+      jacket.position.y = 0.78; jacket.castShadow = true;
+      const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.14, 8, 18), new THREE.MeshStandardMaterial({ color: 0xd93834 }));
+      scarf.rotation.x = Math.PI / 2; scarf.position.y = 1.2;
+      const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.89, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.56), new THREE.MeshStandardMaterial({ color: hatCol }));
+      helmet.position.y = 1.28;
+      const comb = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.38, 0.52), new THREE.MeshStandardMaterial({ color: 0xff3b3b }));
+      comb.position.set(0, 2.18, 0);
+      const goggles = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.28, 0.24), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }));
+      goggles.position.set(0, 1.56, 0.74);
+      const beak = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.44, 4), new THREE.MeshStandardMaterial({ color: 0xff9f1a }));
+      beak.rotation.x = Math.PI / 2; beak.position.set(0, 1.26, 0.96);
+      const pack = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.78, 0.42), new THREE.MeshStandardMaterial({ color: 0x7c4d2b }));
+      pack.position.set(0, 0.9, -0.82);
+      g.add(body, jacket, scarf, helmet, comb, goggles, beak, pack);
+      return g;
+    }
+
+    const player = makeChicken(0x5c3a21, 0x1d3b66);
+    player.position.set(0, 0, 10);
+    scene.add(player);
+
+    // Plaza crowd of chicken pilots matching step_4.png!
+    const crowd = [];
+    [
+      [-4.2, 7.5, 0x5c3a21, 0x1d3b66],
+      [-2.1, 7.8, 0xd93834, 0xd93834],
+      [0.2, 7.4, 0x5c3a21, 0x1d3b66],
+      [2.4, 7.7, 0x5c3a21, 0x1d3b66],
+      [4.5, 7.3, 0x5c3a21, 0x1d3b66],
+      [1.2, 3.2, 0x5c3a21, 0x1d3b66],
+      [-1.8, 2.2, 0xc29b61, 0x2b5876],
+      [9.2, 8.6, 0x5c3a21, 0x1d3b66]
+    ].forEach(([x, z, hc, jc]) => {
+      const npc = makeChicken(hc, jc);
+      npc.position.set(x, 0, z);
+      npc.rotation.y = Math.PI;
+      scene.add(npc);
+      crowd.push({ mesh: npc, baseZ: z, phase: Math.random() * 6 });
+    });
+
+    // Controls + Minimap
+    let camYaw = 0, camPitch = 0.24, camDist = 14.5;
+    let dragging = false, lx = 0, ly = 0, velY = 0;
     const keys = {};
+    const mm = document.getElementById('minimap').getContext('2d');
 
     window.addEventListener('keydown', e => {
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
       keys[e.code] = true;
+      if (e.code === 'Space' && player.position.y <= 0.01) velY = 7.2;
       if (e.code === 'KeyT') document.getElementById('chat-box').classList.toggle('open');
+      if (e.code === 'KeyM') openModal('map');
+      if (e.code === 'Digit1') openModal('market');
+      if (e.code === 'Digit2') openModal('launch');
+      if (e.code === 'Digit3') openModal('agents');
+      if (e.code === 'Digit4') openModal('bag');
     });
     window.addEventListener('keyup', e => { keys[e.code] = false; });
     canvas.addEventListener('mousedown', e => { dragging = true; lx = e.clientX; ly = e.clientY; });
@@ -460,11 +734,27 @@
     window.addEventListener('mousemove', e => {
       if (!dragging) return;
       camYaw -= (e.clientX - lx) * 0.006;
-      camPitch = Math.max(0.22, Math.min(1.1, camPitch + (e.clientY - ly) * 0.005));
+      camPitch = Math.max(0.12, Math.min(0.95, camPitch + (e.clientY - ly) * 0.004));
       lx = e.clientX; ly = e.clientY;
     });
 
     window.teleportPlayer = (x, y, z) => { player.position.set(x, y, z); };
+
+    function drawMinimap() {
+      mm.clearRect(0, 0, 120, 120);
+      mm.fillStyle = '#80e7fc'; mm.fillRect(0, 0, 120, 120);
+      mm.fillStyle = '#f7df9c'; mm.beginPath(); mm.arc(60, 60, 50, 0, Math.PI * 2); mm.fill();
+      mm.fillStyle = '#55c767'; mm.beginPath(); mm.arc(60, 60, 44, 0, Math.PI * 2); mm.fill();
+      mm.fillStyle = '#f0dcb4'; mm.beginPath(); mm.arc(60, 66, 26, 0, Math.PI * 2); mm.fill();
+      mm.fillStyle = '#2f3b4c'; mm.fillRect(26, 90, 68, 8);
+      mm.fillStyle = '#068d77'; mm.fillRect(28, 42, 16, 12);
+      mm.fillStyle = '#d93834'; mm.fillRect(52, 34, 16, 12);
+      mm.fillStyle = '#2b4eb8'; mm.fillRect(76, 42, 16, 12);
+      const px = 60 + (player.position.x / 25) * 44;
+      const pz = 60 + (player.position.z / 25) * 44;
+      mm.fillStyle = '#ffce44'; mm.strokeStyle = '#172e4a'; mm.lineWidth = 2;
+      mm.beginPath(); mm.arc(px, pz, 5, 0, Math.PI * 2); mm.fill(); mm.stroke();
+    }
 
     let prev = performance.now();
     function animate(now) {
@@ -473,9 +763,11 @@
       prev = now;
 
       radar.rotation.y += dt * 1.4;
-      clouds.forEach(cl => { cl.position.x += dt * 0.45; if (cl.position.x > 26) cl.position.x = -26; });
+      coinTop.rotation.z += dt * 1.2;
+      planeGroup.position.x = Math.sin(now * 0.00035) * 26;
+      planeGroup.position.z = -10 + Math.cos(now * 0.00035) * 14;
+      planeGroup.rotation.y = Math.cos(now * 0.00035) > 0 ? 0 : Math.PI;
 
-      // Move player
       const fwd = new THREE.Vector3(-Math.sin(camYaw), 0, -Math.cos(camYaw));
       const rgt = new THREE.Vector3(Math.cos(camYaw), 0, -Math.sin(camYaw));
       const mv = new THREE.Vector3();
@@ -485,37 +777,32 @@
       if (keys['KeyA'] || keys['ArrowLeft']) mv.sub(rgt);
       if (mv.lengthSq() > 0) {
         mv.normalize();
-        player.position.addScaledVector(mv, 7.5 * dt);
-        player.position.x = Math.max(-15, Math.min(15, player.position.x));
-        player.position.z = Math.max(-15, Math.min(15, player.position.z));
+        player.position.x = Math.max(-20, Math.min(20, player.position.x + mv.x * 7.5 * dt));
+        player.position.z = Math.max(-16, Math.min(21, player.position.z + mv.z * 7.5 * dt));
         player.rotation.y = Math.atan2(mv.x, mv.z);
-        player.position.y = Math.abs(Math.sin(now * 0.012)) * 0.25;
-      } else {
-        player.position.y = 0;
+      }
+      if (player.position.y > 0 || velY > 0) {
+        player.position.y += velY * dt;
+        velY -= 20 * dt;
+        if (player.position.y < 0) { player.position.y = 0; velY = 0; }
       }
 
-      // NPC patrol
-      npcs.forEach(n => {
-        n.timer -= dt;
-        if (n.timer <= 0) { n.angle = Math.random() * Math.PI * 2; n.timer = Math.random() * 2.5 + 1; }
-        const dx = Math.sin(n.angle) * n.speed * dt;
-        const dz = Math.cos(n.angle) * n.speed * dt;
-        if (Math.hypot(n.mesh.position.x + dx, n.mesh.position.z + dz) < 15) {
-          n.mesh.position.x += dx; n.mesh.position.z += dz;
-          n.mesh.rotation.y = n.angle;
-        } else { n.angle += Math.PI; }
+      crowd.forEach(c => {
+        c.mesh.position.y = Math.abs(Math.sin(now * 0.004 + c.phase)) * 0.14;
       });
 
       camera.position.set(
         player.position.x + Math.sin(camYaw) * Math.cos(camPitch) * camDist,
-        player.position.y + Math.sin(camPitch) * camDist,
+        player.position.y + 1.8 + Math.sin(camPitch) * camDist,
         player.position.z + Math.cos(camYaw) * Math.cos(camPitch) * camDist
       );
-      camera.lookAt(player.position.x, player.position.y + 1.2, player.position.z);
+      camera.lookAt(player.position.x, player.position.y + 2.2, player.position.z - 4);
+      drawMinimap();
       renderer.render(scene, camera);
     }
     requestAnimationFrame(animate);
 
+    setTimeout(() => document.getElementById('startup').classList.add('hide'), 350);
     window.addEventListener('resize', () => {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
@@ -524,39 +811,40 @@
   </script>
 
   <script>
-    // UI Modal bindings
     function openModal(id) {
       document.querySelectorAll('.modal-bg').forEach(m => m.classList.remove('open'));
       const el = document.getElementById('modal-' + id);
       if (el) el.classList.add('open');
     }
-    document.querySelectorAll('[data-modal]').forEach(b => b.addEventListener('click', () => openModal(b.dataset.modal)));
+    window.openModal = openModal;
+    document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => openModal(b.dataset.open)));
+    document.getElementById('brand').addEventListener('click', () => openModal('menu'));
     document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('.modal-bg').classList.remove('open')));
     document.querySelectorAll('[data-tp]').forEach(b => b.addEventListener('click', () => {
       const [x, y, z] = b.dataset.tp.split(',').map(Number);
       if (window.teleportPlayer) window.teleportPlayer(x, y, z);
       b.closest('.modal-bg').classList.remove('open');
     }));
-    document.getElementById('open-hatch-top').addEventListener('click', () => openModal('hatch'));
-    document.getElementById('open-hatch-bag').addEventListener('click', () => openModal('hatch'));
-    document.getElementById('open-hatch-agents').addEventListener('click', () => openModal('hatch'));
     document.getElementById('toggle-chat').addEventListener('click', () => document.getElementById('chat-box').classList.toggle('open'));
-
     document.getElementById('chat-inp').addEventListener('keydown', e => {
       if (e.key === 'Enter' && e.target.value.trim()) {
-        const div = document.createElement('div');
-        div.innerHTML = '<strong>You:</strong> ' + e.target.value.replace(/</g, '&lt;');
+        const d = document.createElement('div');
+        d.innerHTML = '<strong>You:</strong> ' + e.target.value.replace(/</g, '&lt;');
         const log = document.getElementById('chat-log');
-        log.appendChild(div);
-        log.scrollTop = log.scrollHeight;
-        e.target.value = '';
+        log.appendChild(d); log.scrollTop = log.scrollHeight; e.target.value = '';
       }
     });
-
-    document.getElementById('hatch-sim-btn').addEventListener('click', () => {
-      const name = document.getElementById('hatch-name').value.trim() || 'Turbo Duck';
-      const topic = document.getElementById('hatch-topic').value;
-      document.getElementById('hatch-msg').textContent = `Preview ready: ${name} assigned to "${topic}". Ready to launch on Pump.fun.`;
+    document.getElementById('l-preview').addEventListener('click', () => {
+      const n = document.getElementById('l-name').value.trim() || 'Turbo Duck';
+      const t = document.getElementById('l-topic').value;
+      document.getElementById('l-msg').textContent = `Boarding pass ready: ${n} assigned to ${t}.`;
+    });
+    document.getElementById('phantom-btn').addEventListener('click', async () => {
+      const m = document.getElementById('w-msg');
+      if (window.solana?.isPhantom) {
+        try { const r = await window.solana.connect(); m.textContent = 'Connected: ' + r.publicKey.toString().slice(0, 6) + '...'; }
+        catch { m.textContent = 'Cancelled'; }
+      } else { m.textContent = 'Phantom not detected — Airfield preview active.'; }
     });
   </script>
 </body>
