@@ -596,7 +596,7 @@
 
     const launchPav = makePavilion({ x: 0, z: -5.2, rotY: 0, color: 0xd93834, trim: 0xfff8ea, label: 'LAUNCHPAD', signBg: '#d93834' });
     const arch = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.6, 0.6, 24, 1, false, 0, Math.PI), new THREE.MeshStandardMaterial({ color: 0xfff8ea }));
-    arch.rotation.z = Math.PI / 2; arch.rotation.y = Math.PI / 2; arch.position.set(0, 5.8, 2.3);
+    arch.rotation.z = Math.PI / 2; arch.rotation.y = Math.PI / 2; arch.position.set(0, 5.8, 1.7);
     launchPav.add(arch);
 
     const agentsPav = makePavilion({ x: 11.5, z: -2.2, rotY: -0.34, color: 0x2b4eb8, trim: 0x3b68e0, label: 'AGENTS', signBg: '#2b4eb8' });
